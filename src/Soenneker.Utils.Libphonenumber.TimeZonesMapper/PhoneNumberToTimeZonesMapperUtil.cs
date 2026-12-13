@@ -11,19 +11,14 @@ namespace Soenneker.Utils.Libphonenumber.TimeZonesMapper;
 public sealed class PhoneNumberToTimeZonesMapperUtil : IPhoneNumberToTimeZonesMapperUtil
 {
     private readonly AsyncSingleton<PhoneNumberToTimeZonesMapper> _client;
-    private readonly ILogger<PhoneNumberToTimeZonesMapperUtil> _logger;
 
     public PhoneNumberToTimeZonesMapperUtil(ILogger<PhoneNumberToTimeZonesMapperUtil> logger)
     {
-        _logger = logger;
-        _client = new AsyncSingleton<PhoneNumberToTimeZonesMapper>(CreateMapper);
-    }
-
-    private PhoneNumberToTimeZonesMapper CreateMapper()
-    {
-        _logger.LogDebug("Instantiating PhoneNumberToTimeZonesMapper...");
-
-        return PhoneNumberToTimeZonesMapper.GetInstance();
+        _client = new AsyncSingleton<PhoneNumberToTimeZonesMapper>(logger, static (state, _) =>
+        {
+            ((ILogger<PhoneNumberToTimeZonesMapperUtil>)state).LogDebug("Instantiating PhoneNumberToTimeZonesMapper...");
+            return ValueTask.FromResult(PhoneNumberToTimeZonesMapper.GetInstance());
+        });
     }
 
     public ValueTask<PhoneNumberToTimeZonesMapper> Get(CancellationToken cancellationToken = default)
